@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   COUNTS,
   DEFAULT_CREST,
@@ -12,10 +12,12 @@ import {
   type Enclosure,
   type MotifId,
 } from "@/lib/crest";
-import { CrestSvg } from "@/components/CrestSvg";
+import { CrestSvg, PAPER } from "@/components/CrestSvg";
 import { MOTIF_LABELS } from "@/components/motifs";
 import { FAMOUS_CRESTS } from "@/lib/famousCrests";
 import { randomCrest } from "@/lib/random";
+import { decodeCrest, encodeCrest } from "@/lib/share";
+import { downloadPng, downloadSvg } from "@/lib/exportCrest";
 
 const ENCLOSURE_LABELS: Record<Enclosure, string> = {
   none: "None",
@@ -78,14 +80,25 @@ function Slider({
 
 export function Editor() {
   const [crest, setCrest] = useState<Crest>(DEFAULT_CREST);
+  const [copied, setCopied] = useState(false);
+  const previewRef = useRef<HTMLDivElement>(null);
 
-  // Arriving via "generate a random crest" links (/editor/?random=1):
-  // randomize once on mount, then clean the URL. Runs client-side only, so
-  // it is safe for the static export.
+  // Entry points that carry state in the URL, handled client-side so the
+  // static export stays a plain HTML file:
+  //   ?c=<base64url JSON>  — shared crest, preloaded into the editor
+  //   ?random=1            — generate a random crest on arrival
+  // A shared crest wins if both are present. ?random is cleaned from the
+  // URL afterwards; ?c is kept so the visitor can re-copy their link.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("random")) {
+    const encoded = params.get("c");
+    const shared = encoded ? decodeCrest(encoded) : null;
+    if (shared) {
+      setCrest(shared);
+    } else if (params.get("random")) {
       setCrest(randomCrest());
+    }
+    if (params.has("random")) {
       params.delete("random");
       const query = params.toString();
       window.history.replaceState(
@@ -95,6 +108,21 @@ export function Editor() {
       );
     }
   }, []);
+
+  const getSvg = () => previewRef.current?.querySelector("svg") ?? null;
+
+  const copyShareLink = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?c=${encodeCrest(crest)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // Clipboard API can be unavailable (e.g. non-secure contexts);
+      // fall back to showing the link for manual copying.
+      window.prompt("Copy this link:", url);
+    }
+  };
 
   // Every change funnels through clampCrest, so the preview can never show
   // an invalid or clipping state. Changing motif or count drops any
@@ -119,7 +147,7 @@ export function Editor() {
       {/* Preview */}
       <div className="lg:sticky lg:top-8 lg:self-start">
         <div className="mx-auto max-w-[420px]">
-          <div className="rounded-lg border border-line bg-white/40 p-6">
+          <div ref={previewRef} className="rounded-lg border border-line bg-white/40 p-6">
             <CrestSvg crest={crest} title="Crest preview" />
           </div>
           <button
@@ -129,6 +157,39 @@ export function Editor() {
           >
             ⚄ Generate random crest
           </button>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const svg = getSvg();
+                if (svg) downloadSvg(svg, PAPER);
+              }}
+              className="rounded-md border border-line bg-white/40 px-2 py-2 text-xs font-semibold hover:border-muted"
+            >
+              Download SVG
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const svg = getSvg();
+                if (svg) void downloadPng(svg, PAPER);
+              }}
+              className="rounded-md border border-line bg-white/40 px-2 py-2 text-xs font-semibold hover:border-muted"
+            >
+              Download PNG
+            </button>
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className={`rounded-md border px-2 py-2 text-xs font-semibold transition-colors ${
+                copied
+                  ? "border-ink bg-white/70"
+                  : "border-line bg-white/40 hover:border-muted"
+              }`}
+            >
+              {copied ? "Link copied ✓" : "Copy share link"}
+            </button>
+          </div>
         </div>
       </div>
 

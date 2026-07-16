@@ -44,9 +44,17 @@ export type Count = (typeof COUNTS)[number];
  * - pyramid: three instances stacked 1-over-2 (Hōjō scales)
  * - rows:    six instances in two rows of three (Sanada coins)
  * - crossed: two instances crossed at an angle (Asano hawk feathers)
- * - stacked: three hoshi in a row above one ichimonji bar (Mōri)
+ * - stacked: one ichimonji bar above three hoshi (Mōri)
  */
-export type Layout = "grid" | "cross" | "pyramid" | "rows" | "crossed" | "stacked";
+export const LAYOUTS = [
+  "grid",
+  "cross",
+  "pyramid",
+  "rows",
+  "crossed",
+  "stacked",
+] as const;
+export type Layout = (typeof LAYOUTS)[number];
 
 export type Crest = {
   enclosure: Enclosure;

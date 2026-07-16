@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   COUNTS,
   DEFAULT_CREST,
@@ -15,6 +15,7 @@ import {
 import { CrestSvg } from "@/components/CrestSvg";
 import { MOTIF_LABELS } from "@/components/motifs";
 import { FAMOUS_CRESTS } from "@/lib/famousCrests";
+import { randomCrest } from "@/lib/random";
 
 const ENCLOSURE_LABELS: Record<Enclosure, string> = {
   none: "None",
@@ -78,6 +79,23 @@ function Slider({
 export function Editor() {
   const [crest, setCrest] = useState<Crest>(DEFAULT_CREST);
 
+  // Arriving via "generate a random crest" links (/editor/?random=1):
+  // randomize once on mount, then clean the URL. Runs client-side only, so
+  // it is safe for the static export.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("random")) {
+      setCrest(randomCrest());
+      params.delete("random");
+      const query = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + (query ? `?${query}` : "")
+      );
+    }
+  }, []);
+
   // Every change funnels through clampCrest, so the preview can never show
   // an invalid or clipping state. Changing motif or count drops any
   // special-cased famous layout back to the standard arrangement.
@@ -100,8 +118,17 @@ export function Editor() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
       {/* Preview */}
       <div className="lg:sticky lg:top-8 lg:self-start">
-        <div className="mx-auto max-w-[420px] rounded-lg border border-line bg-white/40 p-6">
-          <CrestSvg crest={crest} title="Crest preview" />
+        <div className="mx-auto max-w-[420px]">
+          <div className="rounded-lg border border-line bg-white/40 p-6">
+            <CrestSvg crest={crest} title="Crest preview" />
+          </div>
+          <button
+            type="button"
+            onClick={() => setCrest(randomCrest())}
+            className="mt-3 w-full rounded-md border border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-opacity hover:opacity-85"
+          >
+            ⚄ Generate random crest
+          </button>
         </div>
       </div>
 

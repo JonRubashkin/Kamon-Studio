@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CrestSvg } from "@/components/CrestSvg";
 import { FAMOUS_CRESTS } from "@/lib/famousCrests";
 
@@ -10,8 +11,12 @@ export default function Home() {
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
           Japanese family crests, drawn entirely in code. Browse the famous
-          crests of history below, or open any of them in the editor to make
-          your own.
+          crests of history below, open any of them in the editor to make your
+          own, or{" "}
+          <Link href="/editor/?random=1" className="underline hover:text-ink">
+            generate a random crest
+          </Link>
+          .
         </p>
       </header>
 

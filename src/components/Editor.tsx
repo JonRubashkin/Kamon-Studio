@@ -10,7 +10,6 @@ import {
   type Count,
   type Crest,
   type Enclosure,
-  type MotifId,
 } from "@/lib/crest";
 import { CrestSvg, PAPER } from "@/components/CrestSvg";
 import { MOTIF_LABELS } from "@/components/motifs";
@@ -93,6 +92,10 @@ export function Editor() {
     const params = new URLSearchParams(window.location.search);
     const encoded = params.get("c");
     const shared = encoded ? decodeCrest(encoded) : null;
+    // One-time init from the URL. This must run post-hydration (the
+    // prerendered HTML has no query string), so a synchronous setState
+    // here is intentional, not a cascading-render bug.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (shared) {
       setCrest(shared);
     } else if (params.get("random")) {
@@ -145,7 +148,7 @@ export function Editor() {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
       {/* Preview */}
-      <div className="lg:sticky lg:top-8 lg:self-start">
+      <div className="min-w-0 lg:sticky lg:top-8 lg:self-start">
         <div className="mx-auto max-w-[420px]">
           <div ref={previewRef} className="rounded-lg border border-line bg-white/40 p-6">
             <CrestSvg crest={crest} title="Crest preview" />
@@ -155,7 +158,7 @@ export function Editor() {
             onClick={() => setCrest(randomCrest())}
             className="mt-3 w-full rounded-md border border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-opacity hover:opacity-85"
           >
-            ⚄ Generate random crest
+            Generate random crest
           </button>
           <div className="mt-2 grid grid-cols-3 gap-2">
             <button
@@ -194,7 +197,7 @@ export function Editor() {
       </div>
 
       {/* Controls */}
-      <div className="space-y-7">
+      <div className="min-w-0 space-y-7">
         <section>
           <SectionLabel>Enclosure</SectionLabel>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">

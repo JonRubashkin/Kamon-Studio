@@ -29,3 +29,17 @@ Pages:
 
 Next.js (App Router, `output: 'export'`) + TypeScript + Tailwind CSS.
 No server code, no database, no API routes, no runtime fetches.
+
+## Deploying to Vercel
+
+The site is a pure static export — Vercel needs no special configuration:
+
+1. Push this repo to GitHub (already done if you're reading this there).
+2. In Vercel: **Add New → Project → Import** the GitHub repo.
+3. Framework preset: **Next.js** (auto-detected). Leave build command
+   (`next build`) and output settings alone — Vercel understands
+   `output: 'export'` and serves the `out/` directory.
+4. Deploy. Every push to the production branch redeploys automatically.
+
+To verify a deploy matches local, compare `npm run build && npx serve out`
+against the production URL on `/`, `/editor/` and `/dev/motifs/`.

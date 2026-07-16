@@ -13,10 +13,13 @@ export type GalleryEntry = {
   crest: Crest;
 };
 
+// radius only matters for plain radial arrangements; a sensible default is
+// kept so crests loaded into the editor behave well when their special
+// layout is cleared.
 const base = {
   motifRotation: 0,
   arrangement: "center" as const,
-  radius: 0,
+  radius: 0.6,
   inverted: false,
 };
 
@@ -144,7 +147,7 @@ export const FAMOUS_CRESTS: GalleryEntry[] = [
     crestNameJa: "一文字三星",
     note: "The character 一 (one) with three stars, used by the Mōri of western Honshū, including Mōri Motonari. The stars are commonly read as the 'three luminaries.'",
     caveat:
-      "Depictions vary: the crest is often drawn with the bar above the stars. Rendered here with the stars above the bar as specified.",
+      "Rendered with the bar above the stars, stars in the traditional 品 formation (two above, one below). Some depictions show the three stars in a single row.",
     crest: {
       ...base,
       enclosure: "none",

@@ -97,18 +97,16 @@ function computeInstances(crest: Crest): Instance[] {
       ];
     }
     case "stacked": {
-      // Three stars in a row above one ichimonji bar (Mōri).
-      const s = crest.scale;
-      const starK = (0.0044 * innerR * innerR * s) / innerR; // r ≈ 0.19·innerR
-      const barK = (0.016 * innerR * innerR * s) / innerR; // half-width ≈ 0.8·innerR
-      const starY = -0.36 * innerR * s;
-      const starX = 0.42 * innerR * s;
-      const barY = 0.34 * innerR * s;
+      // One ichimonji bar above three stars in the traditional 品
+      // formation — two side by side, one centered below (Mōri).
+      const R = innerR * crest.scale;
+      const starK = (0.23 * R) / 44; // star radius ≈ 0.23·R
+      const barK = 0.016 * R; // bar half-width ≈ 0.78·R
       return [
-        { motif: m, transform: t(-starX, starY, rot, starK) },
-        { motif: m, transform: t(0, starY, rot, starK) },
-        { motif: m, transform: t(starX, starY, rot, starK) },
-        { motif: "ichimonji", transform: t(0, barY, rot, barK) },
+        { motif: "ichimonji", transform: t(0, -0.48 * R, rot, barK) },
+        { motif: m, transform: t(-0.245 * R, 0.02 * R, rot, starK) },
+        { motif: m, transform: t(0.245 * R, 0.02 * R, rot, starK) },
+        { motif: m, transform: t(0, 0.46 * R, rot, starK) },
       ];
     }
   }

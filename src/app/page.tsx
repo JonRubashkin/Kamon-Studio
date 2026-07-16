@@ -10,8 +10,8 @@ export default function Home() {
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
           Japanese family crests, drawn entirely in code. Browse the famous
-          crests of history below — the editor and randomizer are coming in the
-          next phases.
+          crests of history below, or open any of them in the editor to make
+          your own.
         </p>
       </header>
 

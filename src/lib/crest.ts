@@ -86,7 +86,7 @@ export function clampCrest(c: Crest): Crest {
   const count = COUNTS.includes(c.count) ? c.count : 1;
   const scale = Math.min(1, Math.max(0.2, c.scale));
   const radius = Math.min(1, Math.max(0, c.radius));
-  const arrangement = count === 1 ? "center" : c.arrangement;
+  const arrangement = count === 1 ? "center" : "radial";
   const motifRotation = ((c.motifRotation % 360) + 360) % 360;
   return { ...c, count, scale, radius, arrangement, motifRotation };
 }

@@ -95,12 +95,13 @@ export function Editor() {
     // One-time init from the URL. This must run post-hydration (the
     // prerendered HTML has no query string), so a synchronous setState
     // here is intentional, not a cascading-render bug.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (shared) {
       setCrest(shared);
     } else if (params.get("random")) {
       setCrest(randomCrest());
     }
+    /* eslint-enable react-hooks/set-state-in-effect */
     if (params.has("random")) {
       params.delete("random");
       const query = params.toString();
